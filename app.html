@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tennis Quiz Game</title>
+
+    <style>
+        body {
+            background-color: #e8f4ea;
+            font-family: Arial, sans-serif;
+            color: #003366;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background-color: #003366;
+            color: white;
+            padding: 30px;
+        }
+
+        .quiz-box {
+            background-color: white;
+            width: 70%;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+        }
+
+        .answer-btn {
+            display: block;
+            width: 80%;
+            margin: 12px auto;
+            padding: 12px;
+            background-color: #e8f4ea;
+            border: 2px solid #003366;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .answer-btn:hover {
+            background-color: #cfe8d5;
+        }
+
+        #next-btn, #restart-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #003366;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #next-btn:hover, #restart-btn:hover {
+            background-color: #003366;
+        }
+
+        .correct {
+            background-color: #b7e4c7;
+        }
+
+        .wrong {
+            background-color: #ffccd5;
+        }
+
+        .nav {
+            margin: 20px;
+        }
+
+        .nav a {
+            color: #003366;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 10px;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+
+        #result {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #progress {
+            font-weight: bold;
+            color: #003366;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Tennis Quiz Game</h1>
+        <p>Test your knowledge of tennis rules, strategy, and famous players.</p>
+    </div>
+
+    <div class="nav">
+        <a href="scratch.html">Back to Tennis Journey Page</a>
+        <a href="index.html">Home</a>
+    </div>
+
+    <div class="quiz-box">
+        <p id="progress">Question 1 of 5</p>
+        <h2 id="question">Question text goes here</h2>
+
+        <div id="answer-buttons"></div>
+
+        <button id="next-btn">Next Question</button>
+        <button id="restart-btn" style="display:none;">Restart Quiz</button>
+
+        <p id="result"></p>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What score comes after deuce in tennis if one player wins the next point?",
+                answers: [
+                    { text: "Advantage", correct: true },
+                    { text: "Love", correct: false },
+                    { text: "Break Point", correct: false },
+                    { text: "Set Point", correct: false }
+                ]
+            },
+            {
+                question: "How many Grand Slam tournaments are played each year?",
+                answers: [
+                    { text: "2", correct: false },
+                    { text: "4", correct: true },
+                    { text: "6", correct: false },
+                    { text: "8", correct: false }
+                ]
+            },
+            {
+                question: "Which surface is Wimbledon played on?",
+                answers: [
+                    { text: "Clay", correct: false },
+                    { text: "Hard Court", correct: false },
+                    { text: "Grass", correct: true },
+                    { text: "Carpet", correct: false }
+                ]
+            },
+            {
+                question: "What does it mean to break serve?",
+                answers: [
+                    { text: "You hit a serve into the net", correct: false },
+                    { text: "You win a game when your opponent is serving", correct: true },
+                    { text: "You lose your racket strings", correct: false },
+                    { text: "You serve two faults in a row", correct: false }
+                ]
+            },
+            {
+                question: "Who is known for dominating on clay courts and winning many French Open titles?",
+                answers: [
+                    { text: "Rafael Nadal", correct: true },
+                    { text: "Pete Sampras", correct: false },
+                    { text: "John McEnroe", correct: false },
+                    { text: "Andy Roddick", correct: false }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionElement = document.getElementById("question");
+        const answerButtons = document.getElementById("answer-buttons");
+        const nextButton = document.getElementById("next-btn");
+        const restartButton = document.getElementById("restart-btn");
+        const resultElement = document.getElementById("result");
+        const progressElement = document.getElementById("progress");
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            nextButton.style.display = "none";
+            restartButton.style.display = "none";
+            resultElement.innerHTML = "";
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+
+            let currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerHTML = currentQuestion.question;
+            progressElement.innerHTML = "Question " + (currentQuestionIndex + 1) + " of " + questions.length;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement("button");
+                button.innerHTML = answer.text;
+                button.classList.add("answer-btn");
+                button.addEventListener("click", function() {
+                    selectAnswer(button, answer.correct);
+                });
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.style.display = "none";
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+        }
+
+        function selectAnswer(button, correct) {
+            const buttons = document.querySelectorAll(".answer-btn");
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (correct) {
+                button.classList.add("correct");
+                score++;
+                resultElement.innerHTML = "Correct!";
+            } else {
+                button.classList.add("wrong");
+                resultElement.innerHTML = "Not quite! Keep going.";
+            }
+
+            nextButton.style.display = "inline-block";
+        }
+
+        function showScore() {
+            resetState();
+            questionElement.innerHTML = "Quiz Complete!";
+            progressElement.innerHTML = "";
+            resultElement.innerHTML = "You scored " + score + " out of " + questions.length + ".";
+
+            if (score === questions.length) {
+                resultElement.innerHTML += "<br>Champion level! You know your tennis.";
+            } else if (score >= 3) {
+                resultElement.innerHTML += "<br>Nice job! You have solid tennis knowledge.";
+            } else {
+                resultElement.innerHTML += "<br>Keep practicing your tennis knowledge!";
+            }
+
+            restartButton.style.display = "inline-block";
+        }
+
+        nextButton.addEventListener("click", function() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                resultElement.innerHTML = "";
+                showQuestion();
+            } else {
+                showScore();
+            }
+        });
+
+        restartButton.addEventListener("click", startQuiz);
+
+        startQuiz();
+    </script>
+
+</body>
+</html>
